@@ -32,6 +32,9 @@ $ bash tests/run.sh nova-nix
 ```
 
 - Keep each pull request to one change.
+- Comments say what the code does and why. A reference to another
+  project's source, which goes stale as that project changes, belongs in
+  the commit message or pull request, not in a comment.
 - Draft pull requests do not run CI; mark yours ready for review to run it.
 - Keep files ASCII. CI checks `.nix`, `.sh`, `.md`, `.yml` and `.json` files.
 - CI checks workflow files with actionlint, and shell scripts with
