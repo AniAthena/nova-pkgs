@@ -491,7 +491,7 @@ cache.novavero.ai once its checks pass, so a stage that fails a check
 publishes nothing, and the cache holds the bytes one leg's checks ran on. A
 user who names the cache as a substituter downloads the ladder instead of
 building it, as the README's [Windows
-example](../README.md#build-gnu-hello-on-windows) does. The cache's rungs are
+example](../README.md#build-gnu-hello) does. The cache's rungs are
 right only for a store at `C:\nix\store`: a store at another directory
 computes the same store paths, and a cache answers for them, but the cache's
 GCC and wrappers name `C:/nix/store` ([Reproducibility](#reproducibility)).
@@ -579,8 +579,6 @@ What remains of the goal includes:
 - Every rung rebuilding to the same bytes, across rebuilds and across x64 and
   ARM64 hosts.
 - An outsider reproducing the ladder from written instructions.
-
-The GCC 4.6.4 C++ rung fails intermittently on the ARM64 leg.
 
 [audit-cases]: ../.github/bootstrap/process-audit-cases.sh
 [audit]: ../.github/bootstrap/process-audit.sh

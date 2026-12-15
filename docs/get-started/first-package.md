@@ -91,7 +91,7 @@ shows.
 - [Build a Rust program on Windows](../guides/rust-on-windows.md): pin
   nova-pkgs at a commit, so the build does not change when the set does, and
   build a Cargo project.
-- [Adding a package](../../CONTRIBUTING.md#adding-a-package): a package in the
+- [Adding a package](../../CONTRIBUTING.md#packages): a package in the
   set is a `package.nix` that is a function of the packages it needs, such as
   `{ stdenv, fetchurl }:`.
 - [`pkgs/by-name/gr/greeter/package.nix`](../../pkgs/by-name/gr/greeter/package.nix):
