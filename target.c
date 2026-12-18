@@ -6,6 +6,8 @@
 #include <string.h>
 
 typedef BOOL (WINAPI *policy_fn) (HANDLE, int, PVOID, SIZE_T);
+typedef BOOL (WINAPI *open_token_fn) (HANDLE, DWORD, PHANDLE);
+typedef BOOL (WINAPI *token_info_fn) (HANDLE, int, LPVOID, DWORD, PDWORD);
 
 int
 main (int argc, char **argv)
@@ -16,6 +18,9 @@ main (int argc, char **argv)
   DWORD flags = 0, container = 0, got = 0;
   HANDLE token;
   policy_fn get_policy;
+  open_token_fn open_token;
+  token_info_fn token_info;
+  HMODULE advapi;
   char self[MAX_PATH], command[MAX_PATH + 16];
   int i;
 
@@ -23,8 +28,11 @@ main (int argc, char **argv)
 					   "GetProcessMitigationPolicy");
   if (get_policy)
     get_policy (GetCurrentProcess (), 1, &flags, sizeof flags);
-  if (OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &token))
-    GetTokenInformation (token, (TOKEN_INFORMATION_CLASS) 29, &container, sizeof container, &got);
+  advapi = LoadLibraryA ("advapi32.dll");
+  open_token = (open_token_fn) GetProcAddress (advapi, "OpenProcessToken");
+  token_info = (token_info_fn) GetProcAddress (advapi, "GetTokenInformation");
+  if (open_token && token_info && open_token (GetCurrentProcess (), TOKEN_QUERY, &token))
+    token_info (token, 29, &container, sizeof container, &got);
   printf ("%s: base %p chars %04x dllchars %04x relocdir %lu aslr-policy %lx appcontainer %lu\n",
 	  argc > 1 ? argv[1] : "parent", (void *) base,
 	  (unsigned) nt->FileHeader.Characteristics,
