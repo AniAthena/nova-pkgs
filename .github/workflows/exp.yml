@@ -1,0 +1,64 @@
+name: exp
+on: push
+permissions:
+  contents: read
+jobs:
+  x64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          /c/msys64/usr/bin/bash -lc "pacman -S --noconfirm --needed mingw-w64-x86_64-gcc" > pacman.log 2>&1 || { tail -20 pacman.log; exit 1; }
+          echo "C:\\msys64\\mingw64\\bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          set -x
+          gcc --version | head -1; ld --version | head -1
+          mkdir -p out
+          gcc -O2 -o out/launch.exe launch.c -luserenv
+          gcc -O2 -o out/g-dyn.exe target.c
+          gcc -O2 -Wl,--disable-dynamicbase -o out/g-fixed.exe target.c
+          gcc -O2 -Wl,--disable-dynamicbase,--enable-reloc-section -o out/g-fixed-reloc.exe target.c
+          gcc -O2 -Wl,--disable-dynamicbase,--disable-reloc-section -o out/g-strip.exe target.c
+          src="port/io.c port/proc.c port/signals.c port/misc.c port/fork.c port/main.c probe/fork-probe.c"
+          gcc -O2 -D_FILE_OFFSET_BITS=64 -Iport/include -Iport -Wl,--disable-dynamicbase -o out/fp-fixed.exe $src
+          gcc -O2 -D_FILE_OFFSET_BITS=64 -Iport/include -Iport -o out/fp-dyn.exe $src
+      - name: TinyCC
+        run: |
+          set -x
+          curl -sSfL -o t.tar.gz https://github.com/TinyCC/tinycc/archive/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz
+          tar xzf t.tar.gz
+          mv tinycc-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341 tcc-src
+          python backport.py tcc-src
+          cd tcc-src/win32
+          cmd //c "build-tcc.bat -c gcc -x" > build.log 2>&1 || { tail -40 build.log; exit 1; }
+          ls . lib
+          ./tcc.exe -m32 -B. -o ../../out/t32-strip.exe ../../target.c
+          ./tcc.exe -m32 -B. -Wl,-dynamicbase -o ../../out/t32-dyn.exe ../../target.c
+          ./tcc.exe -B. -o ../../out/t64-strip.exe ../../target.c
+          ./tcc.exe -B. -Wl,-dynamicbase -o ../../out/t64-dyn.exe ../../target.c
+          ./tcc.exe -m32 -B. -Wl,--dynamicbase -o ../../out/t32-dyn2.exe ../../target.c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out
+      - name: Run
+        run: bash run.sh
+  arm64:
+    needs: x64
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: out
+          path: out
+      - name: Run
+        run: bash run.sh
