@@ -15,7 +15,7 @@ checked=0
 failures=0
 
 # Every job CI passed needs, as gate.sh judges them.
-readonly JOBS="ascii actionlint shell-cases changelog tier nova-nix eval-linux parity stage0-windows e2e-hello rust-windows"
+readonly JOBS="ascii actionlint shell-cases shell-cases-bash32 changelog tier nova-nix eval-linux parity stage0-windows e2e-hello rust-windows"
 
 # The needs object in which every job succeeded, Tier among them, without the
 # Tier job's output: needs TIER adds it.
@@ -82,6 +82,7 @@ expect pass light rust-windows=skipped
 expect fail light ascii=skipped
 expect fail light actionlint=skipped
 expect fail light shell-cases=skipped
+expect fail light shell-cases-bash32=skipped
 expect fail light changelog=skipped
 expect fail light nova-nix=skipped ascii=skipped
 expect fail light tier=skipped ascii=skipped
@@ -170,7 +171,9 @@ needed=$(awk '/^  ci-passed:$/ { found = 1; next } found && /^    needs: \[/ { s
   sort | tr '\n' ' ')
 listed=$(tr ' ' '\n' <<< "$JOBS" | sort | tr '\n' ' ')
 skips=$(sed -n 's/^readonly LIGHT_SKIPS="\(.*\)"$/\1/p' "$here/gate.sh")
-unknown=$(for job in $skips; do case " $defined" in *" $job "*) ;; *) printf '%s ' "$job" ;; esac; done)
+# Each case pattern opens with a parenthesis, which bash 3.2 needs inside
+# $(...).
+unknown=$(for job in $skips; do case " $defined" in (*" $job "*) ;; (*) printf '%s ' "$job" ;; esac; done)
 report "$defined" "$needed" 'CI passed needs every job of ci.yml but itself and the merge queue verdict'
 report "$defined" "$listed" 'these cases list every job of ci.yml'
 report '' "$unknown" 'the jobs a light pull request may skip are jobs of ci.yml'

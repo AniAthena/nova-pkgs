@@ -193,6 +193,29 @@ jobs:
           done < <(git ls-files '*-cases.sh')
           exit "$status"
 
+  # The cases of every check that says it is portable to bash 3.2, which is
+  # what macOS ships, run under macOS's own bash, which refuses constructs the
+  # newer bash of Shell cases reads.  /bin comes first on PATH so that a
+  # script a check starts with bash runs under it too.
+  shell-cases-bash32:
+    name: Shell cases (bash 3.2)
+    # Skipped on a push by the merge queue and on a draft (the comment above
+    # ASCII source).
+    if: ${{ !(github.event_name == 'push' && github.actor == 'github-merge-queue[bot]') && !github.event.pull_request.draft }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Every check portable to bash 3.2 decides its cases under it
+        run: |
+          export PATH="/bin:$PATH"
+          bash --version | head -n 1
+          status=0
+          while IFS= read -r script; do
+            echo "== $script"
+            bash "$script" || status=1
+          done < <(git grep -l -F 'Portable to bash 3.2' -- '*-cases.sh')
+          exit "$status"
+
   # Fragments are pasted into CHANGELOG.md verbatim at release, so a malformed
   # one is only noticed while cutting the release, which is the worst time.
   changelog:
@@ -676,7 +699,7 @@ jobs:
   # The merge queue's verdict is no need of it: it runs on a push alone.
   ci-passed:
     name: CI passed
-    needs: [ascii, actionlint, shell-cases, changelog, tier, nova-nix, eval-linux, parity, stage0-windows, e2e-hello, rust-windows]
+    needs: [ascii, actionlint, shell-cases, shell-cases-bash32, changelog, tier, nova-nix, eval-linux, parity, stage0-windows, e2e-hello, rust-windows]
     # Skipped with the jobs on a push by the merge queue, where always()
     # would otherwise run it and fail it on jobs that never ran.  Not skipped
     # on a draft (the comment above ASCII source), where a required check
