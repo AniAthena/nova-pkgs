@@ -34,6 +34,7 @@ jobs:
           python fetch.py $c ny5a6mvkj1wj480qfxj9gjklf58lahqd out/tcc
           find out -name '*.exe' | head -20
       - name: TinyCC
+        if: false
         run: |
           set -x
           curl -sSfL -o t.tar.gz https://github.com/TinyCC/tinycc/archive/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz
