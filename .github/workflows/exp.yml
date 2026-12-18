@@ -24,13 +24,15 @@ jobs:
           gcc -O2 -Wl,--disable-dynamicbase -o out/g-fixed.exe target.c
           gcc -O2 -Wl,--disable-dynamicbase,--enable-reloc-section -o out/g-fixed-reloc.exe target.c
           gcc -O2 -Wl,--disable-dynamicbase,--disable-reloc-section -o out/g-strip.exe target.c
-          src="port/io.c port/proc.c port/signals.c port/misc.c port/fork.c port/main.c probe/fork-probe.c"
-          for v in fixed dyn; do
-            extra=; [ $v = fixed ] && extra=-Wl,--disable-dynamicbase
-            gcc -O2 -D_FILE_OFFSET_BITS=64 -Iport/include -Iport $extra -c $src || { echo "compile $v failed"; continue; }
-            gcc -O2 $extra -o out/fp-$v.exe *.o > link-$v.log 2>&1 || { echo "link $v failed: $?"; tail -30 link-$v.log; gcc -O2 $extra -Wl,--verbose -o out/fp-$v.exe *.o 2>&1 | tail -30; }
-            rm -f *.o
-          done
+      - name: Fetch
+        run: |
+          python -m pip install -q zstandard
+          c=https://cache.novavero.ai
+          python fetch.py $c n22nf55hbi2bpydb388h8mps6b5dkx7m out/probe
+          python fetch.py $c 3l2d4v7cwzki4wg70mipq3q4xj8hhlda out/bash
+          python fetch.py $c zmgvwgm62n0i8kabq91m6lf95f42lf8h out/busybox
+          python fetch.py $c ny5a6mvkj1wj480qfxj9gjklf58lahqd out/tcc
+          find out -name '*.exe' | head -20
       - name: TinyCC
         run: |
           set -x
