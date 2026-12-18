@@ -12,6 +12,7 @@ for exe in g-dyn g-fixed g-fixed-reloc g-strip t32-strip t32-dyn t32-dyn2 t64-st
   done
 done
 for exe in fp-fixed fp-dyn; do
+  [ -f $exe.exe ] || continue
   for mode in plain container reloc; do
     echo "== $exe $mode"
     ./launch.exe "$mode" "$(cygpath -w "$PWD/$exe.exe")" 2>&1 | tail -40
