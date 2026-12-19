@@ -28,10 +28,10 @@ jobs:
         run: |
           python -m pip install -q zstandard
           c=https://cache.novavero.ai
-          python fetch.py $c n22nf55hbi2bpydb388h8mps6b5dkx7m out/probe
-          python fetch.py $c 3l2d4v7cwzki4wg70mipq3q4xj8hhlda out/bash
-          python fetch.py $c zmgvwgm62n0i8kabq91m6lf95f42lf8h out/busybox
-          python fetch.py $c ny5a6mvkj1wj480qfxj9gjklf58lahqd out/tcc
+          python fetch.py $c p9ywkyxiji3dvmg1kfzhcq97s7ksampc out/probe
+          python fetch.py $c lczzjmps5s8lymzywlwq3kq2m7l37zgy out/bash
+          python fetch.py $c nyw45q07xkkgcm6bjpqnr7ki7ssdw8vd out/busybox
+          python fetch.py $c gnqcgx03551kzq65rv4q1a0fk3a3h1q1 out/tcc
           find out -name '*.exe' | head -20
       - name: TinyCC
         if: false
